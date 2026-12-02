@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossiê Executivo — Pello Menos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root{
+    --plum:#3d0a38; --wine:#700053; --magenta:#a12680; --pink:#b3196f;
+    --pink-soft:#f5cade; --pink-lite:#fbe0ef;
+    --gold:#e8b86d; --gold-bright:#ffbb3a; --gold-dark:#c9923a; --bronze:#8a5a12;
+    --white:#ffffff; --cream:#fdf2f8; --cream-gold:#fff6e6; --ink:#3a1226; --muted:#c99bb8;
+    --ok:#5fd37a; --bad:#ff7a7a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%; overflow:hidden; font-family:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif; color:#fff; background:#3d0a38; }
+  .deck{ position:relative; width:100vw; height:100vh; }
+
+  .slide{
+    position:absolute; inset:0; display:none; padding:52px 72px; overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 85% -10%, #a12680aa 0%, #a1268000 55%),
+      radial-gradient(80% 70% at -10% 110%, #e8b86d55 0%, #e8b86d00 50%),
+      linear-gradient(120deg, #3d0a38 0%, #700053 26%, #a12680 50%, #700053 74%, #4a1848 100%);
+  }
+  .slide.active{ display:flex; flex-direction:column; justify-content:center; }
+  .slide::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image: radial-gradient(#b3196f22 1px, #0000 1.4px), radial-gradient(#e8b86d20 1px, #0000 1.4px);
+    background-size: 26px 26px, 40px 40px; }
+  .slide > *{ position:relative; z-index:2; }
+
+  .kicker{ font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold-bright); font-weight:700; }
+  h1{ font-size:50px; line-height:1.05; font-weight:800; margin:14px 0 8px; }
+  h1 .thin{ font-weight:400; opacity:.9; }
+  h2{ font-size:32px; font-weight:800; margin:10px 0 4px; }
+  .sub{ font-size:16px; color:var(--pink-lite); font-weight:600; max-width:720px; }
+  .body{ font-size:14px; line-height:1.6; color:#f6e8f0; max-width:820px; }
+  .body b{ color:var(--gold-bright); }
+  .small{ font-size:11.5px; color:var(--muted); }
+
+  .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:20px 0; }
+  .kpi{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(8px);
+    border-radius:16px; padding:18px 18px 14px; }
+  .kpi .lbl{ font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:700; }
+  .kpi .val{ font-size:30px; font-weight:800; color:#fff; margin:6px 0 2px; }
+  .kpi .val.gold{ color:var(--gold-bright); }
+  .kpi .val.pos{ color:var(--ok); }
+  .kpi .sub{ font-size:11px; color:var(--pink-lite); }
+
+  .card{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:18px; margin:12px 0; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th,td{ padding:8px 11px; text-align:left; border-bottom:1px solid rgba(255,255,255,.12); vertical-align:top; }
+  th{ font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--gold-bright); }
+  td.num, th.num{ text-align:right; font-variant-numeric:tabular-nums; }
+  tr:last-child td{ border-bottom:none; }
+  .pos{ color:var(--ok); font-weight:700; }
+  .neg{ color:var(--bad); font-weight:700; }
+
+  .pill{ display:inline-block; padding:2px 10px; border-radius:20px; font-size:10px; font-weight:700; }
+  .pill.ok{ background:#1f5b2a; color:var(--ok); }
+  .pill.warn{ background:#5a3c10; color:var(--gold-bright); }
+  .pill.bad{ background:#6b1f1f; color:var(--bad); }
+
+  .callout{ border-left:4px solid var(--gold-bright); background:rgba(232,184,109,.10); padding:12px 16px; border-radius:0 12px 12px 0; margin:12px 0; font-size:13px; }
+  .callout b{ color:var(--gold-bright); }
+
+  .bar-row{ display:flex; align-items:center; gap:10px; margin:8px 0; }
+  .bar-label{ width:118px; font-size:12px; text-align:right; font-weight:600; color:var(--pink-lite); }
+  .bar-track{ flex:1; height:26px; background:rgba(255,255,255,.08); border-radius:6px; overflow:hidden; }
+  .bar-fill{ height:100%; width:0; border-radius:6px; display:flex; align-items:center; justify-content:flex-end; padding-right:9px; font-size:11px; font-weight:800; color:#fff; }
+  .bar-val{ width:104px; font-size:11.5px; font-weight:700; color:var(--gold); }
+
+  ul.checks{ list-style:none; margin:6px 0; }
+  ul.checks li{ padding:5px 0 5px 24px; position:relative; font-size:13px; color:#f6e8f0; }
+  ul.checks li::before{ content:"✓"; position:absolute; left:0; color:var(--gold-bright); font-weight:800; }
+
+  .nav{ position:fixed; bottom:22px; right:26px; z-index:50; display:flex; align-items:center; gap:14px; }
+  .dots{ display:flex; gap:7px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.3); cursor:pointer; transition:.2s; }
+  .dot.on{ background:var(--gold-bright); transform:scale(1.3); }
+  .btn{ background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); color:#fff; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; }
+  .btn:hover{ background:rgba(255,255,255,.24); }
+  .counter{ position:fixed; bottom:24px; left:26px; z-index:50; font-size:12px; color:var(--muted); letter-spacing:.1em; }
+  .brand-logo{ position:fixed; top:22px; left:26px; z-index:50; display:flex; align-items:center; gap:8px; font-weight:800; letter-spacing:.05em; font-size:12px; color:var(--gold-bright); }
+  .brand-logo .dot{ width:11px; height:11px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--gold-bright)); }
+
+  @media (max-width:820px){
+    .slide{ padding:40px 24px; }
+    .kpis{ grid-template-columns:repeat(2,1fr); }
+    .grid2{ grid-template-columns:1fr; }
+    h1{ font-size:34px; } h2{ font-size:24px; }
+    .nav{ bottom:16px; right:16px; }
+    .counter{ bottom:18px; left:16px; }
+  }
+</style>
+</head>
+<body>
+<div class="brand-logo"><span class="dot"></span> PELLO MENOS</div>
+<div class="counter" id="counter">01 / 18</div>
+
+<div class="deck" id="deck">
+
+  <section class="slide active cover" data-title="Capa">
+    <div class="kicker anim">Dossiê Executivo · Fechamento de Novembro 2026</div>
+    <h1 class="anim" style="margin-top:18px">Evolução e Resultados<br><span class="thin">do E-commerce Pello Menos</span></h1>
+    <p class="sub anim" style="margin-top:14px">Comparativo histórico · Auditoria de melhorias · Planejamento estratégico</p>
+    <p class="small anim" style="margin-top:26px">Fonte primária: WooCommerce (loja.pellomenos.com.br) · Janela de campanha: 03–30/11</p>
+  </section>
+
+  <section class="slide" data-title="Panorama executivo">
+    <div class="kicker anim">02 · Panorama</div>
+    <h2 class="anim">Uma estrutura integrada de venda e inteligência</h2>
+    <div class="kpis" style="margin-top:24px">
+      <div class="kpi anim"><div class="lbl">Faturamento bruto</div><div class="val" data-count="185137.53" data-dec="2" data-prefix="R$ ">R$ 0</div><div class="sub">969 pedidos pagos</div></div>
+      <div class="kpi anim"><div class="lbl">Ticket médio</div><div class="val gold" data-count="191.06" data-dec="2" data-prefix="R$ ">R$ 0</div><div class="sub">+29,8% vs. campanha 2025</div></div>
+      <div class="kpi anim"><div class="lbl">Clientes únicos</div><div class="val" data-count="810">0</div><div class="sub">431 novos · 379 recorrentes</div></div>
+      <div class="kpi anim"><div class="lbl">Carrinhos recuperados</div><div class="val gold" data-count="61355.01" data-dec="2" data-prefix="R$ ">R$ 0</div><div class="sub">239 carrinhos (atribuição)</div></div>
+    </div>
+    <div class="callout anim"><b>Leitura honesta (janela de campanha 03–30/11):</b> ticket médio subiu de R$ 136,71 (2024) → R$ 147,19 (2025) → R$ 191,06 (2026). No mesmo período, faturamento ficou <b>15% abaixo</b> de 2025 e pedidos <b>−35,6%</b>. Causas identificadas nas seções 5 e 14, todas com correção aplicada.</div>
+  </section>
+
+  <section class="slide" data-title="Indicadores nov/26">
+    <div class="kicker anim">03 · Indicadores de novembro/2026</div>
+    <h2 class="anim">Resultado comercial do mês</h2>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card anim">
+        <table>
+          <tr><th>Status do pedido</th><th class="num">Qtd</th><th class="num">Valor</th></tr>
+          <tr><td>Pagos</td><td class="num">970</td><td class="num">R$ 185.201,43</td></tr>
+          <tr><td>Cancelados</td><td class="num">1</td><td class="num">—</td></tr>
+          <tr><td>Estornados</td><td class="num">0</td><td class="num">R$ 0,00</td></tr>
+          <tr><td>Duplicidade (27–29/11)</td><td class="num">21</td><td class="num">R$ 6.070,58</td></tr>
+          <tr><td><b>Líquido estimado</b></td><td class="num">—</td><td class="num"><b>R$ 179.130,85</b></td></tr>
+        </table>
+      </div>
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">PARTICIPAÇÃO POR SERVIÇO</div>
+        <div class="bar-row"><div class="bar-label">Laser</div><div class="bar-track"><div class="bar-fill bar" data-w="50.3" style="background:var(--pink)"></div></div><div class="bar-val">R$ 93,6 mil</div></div>
+        <div class="bar-row"><div class="bar-label">Cera</div><div class="bar-track"><div class="bar-fill bar" data-w="48.7" style="background:var(--magenta)"></div></div><div class="bar-val">R$ 90,5 mil</div></div>
+        <div class="bar-row"><div class="bar-label">Linha</div><div class="bar-track"><div class="bar-fill bar" data-w="0.5" style="background:var(--gold-dark)"></div></div><div class="bar-val">R$ 861</div></div>
+        <div class="bar-row"><div class="bar-label">Esfoliação</div><div class="bar-track"><div class="bar-fill bar" data-w="0.24" style="background:var(--gold-dark)"></div></div><div class="bar-val">R$ 442</div></div>
+        <div class="small" style="margin-top:8px">Linha masculina: 16 itens · R$ 2.618,33. Cupom PRIMEIRACOMPRA5: 73 usos · R$ 865,67.</div>
+      </div>
+    </div>
+    <div class="callout anim" style="margin-top:6px">Indicadores do <b>mês completo (01–30/11)</b>. O comparativo usa a <b>janela de campanha (03–30/11)</b> — 969 pedidos, ticket R$ 191,06.</div>
+  </section>
+
+  <section class="slide" data-title="Comparativo 2025×2026">
+    <div class="kicker anim">04 · Comparativo histórico — janela de campanha 03–30/11</div>
+    <h2 class="anim">Menos volume, mais valor por pedido</h2>
+    <div class="card anim" style="margin-top:18px">
+      <table>
+        <tr><th>Indicador</th><th class="num">2024</th><th class="num">2025</th><th class="num">2026</th><th class="num">Evolução 25→26</th></tr>
+        <tr><td>Faturamento bruto</td><td class="num">R$ 218.606,72</td><td class="num">R$ 221.368,05</td><td class="num">R$ 185.137,53</td><td class="num neg">−15%</td></tr>
+        <tr><td>Pedidos pagos</td><td class="num">1.599</td><td class="num">1.504</td><td class="num">969</td><td class="num neg">−35,6%</td></tr>
+        <tr><td>Ticket médio</td><td class="num">R$ 136,71</td><td class="num">R$ 147,19</td><td class="num">R$ 191,06</td><td class="num pos">+29,8%</td></tr>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">FATURAMENTO (janela 03–30/11)</div>
+        <div class="bar-row"><div class="bar-label">2024</div><div class="bar-track"><div class="bar-fill bar" data-w="98.8" style="background:var(--magenta)">R$ 218,6 mil</div></div><div class="bar-val">1.599</div></div>
+        <div class="bar-row"><div class="bar-label">2025</div><div class="bar-track"><div class="bar-fill bar" data-w="100" style="background:var(--pink)">R$ 221,4 mil</div></div><div class="bar-val">1.504</div></div>
+        <div class="bar-row"><div class="bar-label">2026</div><div class="bar-track"><div class="bar-fill bar" data-w="83.6" style="background:var(--gold-dark)">R$ 185,1 mil</div></div><div class="bar-val">969</div></div>
+      </div>
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">TICKET MÉDIO</div>
+        <div class="bar-row"><div class="bar-label">2024</div><div class="bar-track"><div class="bar-fill bar" data-w="71.6" style="background:var(--magenta)">R$ 136,71</div></div></div>
+        <div class="bar-row"><div class="bar-label">2025</div><div class="bar-track"><div class="bar-fill bar" data-w="77" style="background:var(--pink)">R$ 147,19</div></div></div>
+        <div class="bar-row"><div class="bar-label">2026</div><div class="bar-track"><div class="bar-fill bar" data-w="100" style="background:var(--gold-bright)">R$ 191,06</div></div></div>
+        <div class="small" style="margin-top:10px">Meta Black (2× campanha 2025): R$ 442.736,10 · realizado 41,8%.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Black Friday / atraso">
+    <div class="kicker anim">05 · Black Friday — início da campanha</div>
+    <h2 class="anim">Atraso de exposição no início do mês</h2>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card anim">
+        <table>
+          <tr><th>Marco</th><th>2025</th><th>2026</th></tr>
+          <tr><td>Início da campanha</td><td>Desde 01/11</td><td><b>03/11 às 08:00</b></td></tr>
+          <tr><td>Pedidos 01–02/11</td><td class="num">43</td><td class="num">1</td></tr>
+          <tr><td>Receita 01–02/11</td><td class="num">R$ 4.146,82</td><td class="num">R$ 63,90</td></tr>
+        </table>
+        <div class="callout" style="margin-top:10px"><b>Dias não aproveitados:</b> 01 e 02/11 completos + manhã de 03/11. Em 2025 esses dias geraram 43 pedidos; em 2026, 1.</div>
+      </div>
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">VENDAS POR FASE (2026)</div>
+        <div class="bar-row"><div class="bar-label">01–02 (pré)</div><div class="bar-track"><div class="bar-fill bar" data-w="1" style="background:var(--bronze)">1 ped.</div></div><div class="bar-val">R$ 63,90</div></div>
+        <div class="bar-row"><div class="bar-label">03–23 (esquenta)</div><div class="bar-track"><div class="bar-fill bar" data-w="40" style="background:var(--pink)">445 ped.</div></div><div class="bar-val">R$ 74,3 mil</div></div>
+        <div class="bar-row"><div class="bar-label">24–30 (fechamento)</div><div class="bar-track"><div class="bar-fill bar" data-w="60" style="background:var(--magenta)">524 ped.</div></div><div class="bar-val">R$ 110,8 mil</div></div>
+        <div class="small" style="margin-top:10px">Picos: 27/11 (148 pedidos) e 30/11 (118 pedidos · R$ 33,6 mil).</div>
+      </div>
+    </div>
+    <p class="body anim" style="margin-top:14px">Oportunidade de <b>processo</b>: checklist de pré-lançamento (banners, preços, cupons e publicação validados na véspera) para a campanha entrar no ar no primeiro minuto do período. Sem projeção de receita perdida — apenas a comparação factual de dias equivalentes.</p>
+  </section>
+
+  <section class="slide" data-title="Experiência de compra">
+    <div class="kicker anim">06 · Evolução da experiência</div>
+    <h2 class="anim">Jornada mais curta, focada no mobile</h2>
+    <p class="body anim">Cerca de 86% do tráfego mensal é mobile. A redução de etapas e distrações aproxima o cliente do pagamento.</p>
+    <div class="card anim" style="margin-top:16px">
+      <table>
+        <tr><th>Fase</th><th class="num">Cliques</th><th>Nota</th></tr>
+        <tr><td>E-commerce anterior</td><td class="num">20–23</td><td>informado</td></tr>
+        <tr><td>Primeira versão visual</td><td class="num">10–15</td><td>informado</td></tr>
+        <tr><td>UI/UX atual</td><td class="num">5–6</td><td>informado — exige medição GA4</td></tr>
+      </table>
+    </div>
+    <div class="callout anim"><b>Conversão:</b> indisponível para o mês completo (GA4 sem acesso por API). Único dado: snapshot informado 03–05/11 = 548 sessões · 31 compras · <b>5,7%</b>. A evolução "3%→6%" do relatório base é <b>relatada, não verificada</b>.</div>
+  </section>
+
+  <section class="slide" data-title="Carrinho">
+    <div class="kicker anim">07 · Reestruturação do carrinho</div>
+    <h2 class="anim">Pagamento a um toque, cross-sell ativo</h2>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card anim">
+        <ul class="checks">
+          <li>Barra fixa "Ir para o pagamento" (mobile)</li>
+          <li>Layout compacto, menos rolagem</li>
+          <li>Quantidade/remoção sincronizada com Woo</li>
+          <li>Banners de desconto no carrinho</li>
+          <li>Guarda de unidade pausada / mistura de unidades</li>
+          <li>Recomendações "Adicione também"</li>
+        </ul>
+      </div>
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">EFEITO NETFLIX — "ADICIONE TAMBÉM"</div>
+        <p class="body" style="font-size:13px;margin-top:6px">Carrossel horizontal com o próximo item parcialmente visível. Recomendações combinam <b>cross-sell</b>, <b>afinidade real de compra</b>, <b>região</b> e <b>mais vendidos</b> da unidade, filtrando por disponibilidade.</p>
+        <p class="small" style="margin-top:8px">Eleva o ticket, mas não atribuir isoladamente sem teste A/B.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Marketing e recomendações">
+    <div class="kicker anim">08 · Técnicas de marketing</div>
+    <h2 class="anim">Estímulos ao longo da jornada</h2>
+    <div class="card anim" style="margin-top:16px">
+      <table>
+        <tr><th>Recurso</th><th>Finalidade</th><th>Status</th></tr>
+        <tr><td>Pop-up de entrada / saída</td><td>capturar atenção, reduzir desistência</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Cupom primeira compra (PRIMEIRACOMPRA5)</td><td>converter 1º pedido — 73 usos</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Ofertas Black Friday nos pop-ups</td><td>comunicar a promoção</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Notificação de atividade de compra</td><td>prova social</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Carrosséis por mais vendidos</td><td>priorizar melhor aceitação</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>WhatsApp contextual</td><td>atendimento direto</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Recomendação por histórico</td><td>cross-sell por consumo</td><td><span class="pill warn">parcial</span></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Checkout e pagamento">
+    <div class="kicker anim">09 · Checkout e pagamento</div>
+    <h2 class="anim">Atrito reduzido na etapa decisiva</h2>
+    <div class="card anim" style="margin-top:16px">
+      <table>
+        <tr><th>Otimização</th><th>Status</th></tr>
+        <tr><td>Etapas (Dados/Pagamento) com abertura automática do passo com erro</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Botão fixo + bloqueio anti-duplo-envio</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Parcelamento condicionado ao total (1x–10x / cera 1x–3x)</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Persistência e validação da unidade</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Captura de leads antes do pagamento</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Trava de idempotência (anti-duplicidade)</td><td><span class="pill warn">implantada — validação</span></td></tr>
+      </table>
+    </div>
+    <div class="callout anim"><b>Corrigido no período:</b> checkout fora ~19h em 16/11 · cobrança duplicada 27–29/11 · linhas de pedido com preço de campanha · parcelas não seguiam o total.</div>
+  </section>
+
+  <section class="slide" data-title="Captura de leads">
+    <div class="kicker anim">10 · Captura de leads e inteligência de dados</div>
+    <h2 class="anim">Dados de navegação viram oportunidade</h2>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card anim">
+        <p class="body" style="font-size:13px">Captura progressiva de <b>nome, e-mail, telefone, CPF, unidade</b> durante o preenchimento do checkout — antes do pagamento — e re-envio a cada alteração do carrinho. Só ocorre quando o cliente digita os campos.</p>
+        <p class="small" style="margin-top:8px">Persistência ~30 dias (localStorage) + cookie 1 ano. Cartão <b>não é armazenado</b>. Tratamento LGPD.</p>
+      </div>
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">RECUPERAÇÃO DE CARRINHO</div>
+        <table style="margin-top:6px">
+          <tr><th>Etapa</th><th>Config</th></tr>
+          <tr><td>Sequência de e-mails</td><td>6 e-mails · até 5 disparos</td></tr>
+          <tr><td>Janela de envio</td><td>08h–21h · dedup 30 dias</td></tr>
+          <tr><td>Resultado (nov/26)</td><td>531 abandonados · 239 recuperados</td></tr>
+        </table>
+        <div class="callout" style="margin-top:8px"><b>Atribuição automática</b> (CartFlows), não receita confirmada.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Automações">
+    <div class="kicker anim">11 · Automações e recuperação de vendas</div>
+    <h2 class="anim">Operação menos dependente de intervenção manual</h2>
+    <div class="card anim" style="margin-top:16px">
+      <table>
+        <tr><th>Automação</th><th>Status</th><th>Resultado</th></tr>
+        <tr><td>Régua de carrinho abandonado (6 e-mails)</td><td><span class="pill ok">ativo</span></td><td>239 recuperados (atrib.)</td></tr>
+        <tr><td>Cupom de primeira compra</td><td><span class="pill ok">ativo</span></td><td>73 usos</td></tr>
+        <tr><td>Pago → concluído automático</td><td><span class="pill ok">ativo</span></td><td>consistência de status</td></tr>
+        <tr><td>Sincronização de total com gateway</td><td><span class="pill ok">ativo</span></td><td>pedido alinhado à cobrança</td></tr>
+        <tr><td>Espelhamento prod → teste</td><td><span class="pill ok">ativo</span></td><td>agendado</td></tr>
+      </table>
+    </div>
+    <div class="callout anim"><b>Monitoramento:</b> teste de carga, auditoria de performance, smoke tests e reconciliação de cobranças. Os "5 bots" do relatório base <b>não foram localizados no código</b> — a confirmar se operam como ferramenta externa.</div>
+  </section>
+
+  <section class="slide" data-title="Ticket médio">
+    <div class="kicker anim">12 · Evolução do ticket médio</div>
+    <h2 class="anim">O indicador comprovado mais forte</h2>
+    <div class="kpis" style="margin-top:26px">
+      <div class="kpi anim"><div class="lbl">2024</div><div class="val" data-count="136.71" data-dec="2" data-prefix="R$ ">R$ 0</div></div>
+      <div class="kpi anim"><div class="lbl">2025</div><div class="val" data-count="147.19" data-dec="2" data-prefix="R$ ">R$ 0</div></div>
+      <div class="kpi anim"><div class="lbl">2026</div><div class="val gold" data-count="191.06" data-dec="2" data-prefix="R$ ">R$ 0</div></div>
+      <div class="kpi anim"><div class="lbl">Evolução 25→26</div><div class="val pos" data-count="29.8" data-dec="1" data-suffix="%">0%</div></div>
+    </div>
+    <p class="body anim">Crescimento consistente em três anos: R$ 136,71 → R$ 191,06 (<b>+39,8%</b> em dois anos). Compatível com cross-sell, banners, cupons e maior mix de Laser.</p>
+    <div class="callout anim"><b>Atribuição com cautela:</b> sem evidência isolada ligando o aumento a uma única feature. Recomenda-se teste A/B das recomendações e ticket segmentado por canal/categoria.</div>
+  </section>
+
+  <section class="slide" data-title="Monitoramento">
+    <div class="kicker anim">13 · Monitoramento e inteligência</div>
+    <h2 class="anim">De operação reativa para preventiva</h2>
+    <div class="card anim" style="margin-top:16px">
+      <table>
+        <tr><th>Ferramenta</th><th>O que acompanha</th><th>Status</th></tr>
+        <tr><td>Teste de carga</td><td>erro &gt;5% · p95 &gt;8s</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Auditoria de performance</td><td>PageSpeed + inventário de bytes</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Smoke tests de checkout</td><td>regressão do fluxo de compra</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Reconciliação de cobranças</td><td>duplicidades e devoluções</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>Bloqueio por unidade pausada</td><td>"sem vendas online"</td><td><span class="pill ok">ativo</span></td></tr>
+        <tr><td>5 bots de monitoramento</td><td>—</td><td><span class="pill warn">não localizados no repo</span></td></tr>
+      </table>
+    </div>
+    <p class="body anim" style="margin-top:10px">Inteligência comercial avança com o histórico de pedidos (Minha Conta) e identificação de recorrência — base para recompra e segmentação.</p>
+  </section>
+
+  <section class="slide" data-title="Pontos negativos">
+    <div class="kicker anim">14 · Pontos negativos e soluções</div>
+    <h2 class="anim">Foco em resolução</h2>
+    <div class="card anim" style="margin-top:16px">
+      <table>
+        <tr><th>Ocorrência</th><th>Impacto</th><th>Resolução</th><th>Status</th></tr>
+        <tr><td>Checkout fora (~19h, 16/11)</td><td>clientes sem pagar</td><td>gateway normalizado</td><td><span class="pill ok">corrigido</span></td></tr>
+        <tr><td>Duplicidade (27–29/11)</td><td>21 clientes · R$ 6.070,58</td><td>trava de idempotência</td><td><span class="pill ok">em reconciliação</span></td></tr>
+        <tr><td>Linhas com preço de campanha</td><td>régua por item imprecisa</td><td>lê valor efetivo do carrinho</td><td><span class="pill ok">corrigido</span></td></tr>
+        <tr><td>Parcelamento não seguia preço</td><td>parcelas inadequadas</td><td>filtro por total</td><td><span class="pill ok">corrigido</span></td></tr>
+        <tr><td>Unidade de cobrança divergente</td><td>pedido faturado errado</td><td>validação exata</td><td><span class="pill ok">corrigido</span></td></tr>
+        <tr><td>Campanha atrasada (03/11)</td><td>exposição perdida</td><td>checklist pré-lançamento</td><td><span class="pill warn">a instituir</span></td></tr>
+        <tr><td>Conversão sem mensuração</td><td>sem atribuição</td><td>acesso GA4</td><td><span class="pill warn">pendente</span></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Conquistas">
+    <div class="kicker anim">15 · Principais conquistas</div>
+    <h2 class="anim">De vitrine a plataforma de vendas</h2>
+    <div class="card anim" style="margin-top:16px">
+      <table>
+        <tr><th>Conquista</th><th>Antes</th><th>Depois</th><th>Indicador</th></tr>
+        <tr><td>Jornada encurtada</td><td>20–23 cliques</td><td>5–6 cliques</td><td>menos atrito</td></tr>
+        <tr><td>Carrinho mobile</td><td>rolagem longa</td><td>barra fixa</td><td>mobile-first</td></tr>
+        <tr><td>Checkout otimizado</td><td>formulário longo</td><td>etapas + anti-duplo-envio</td><td>sem duplicidade pós-fix</td></tr>
+        <tr><td>Recomendações</td><td>sem sugestão</td><td>carrossel "Adicione também"</td><td>ticket +29,8%</td></tr>
+        <tr><td>Captura de leads</td><td>dados perdidos</td><td>régua 6 e-mails</td><td>239 recuperados</td></tr>
+        <tr><td>Histórico de pedidos</td><td>sem consulta</td><td>Minha Conta</td><td>base p/ recompra</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Planejamento">
+    <div class="kicker anim">16 · Próximas atualizações</div>
+    <h2 class="anim">Planejamento estratégico</h2>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">CURTO PRAZO</div>
+        <ul class="checks">
+          <li>Checklist de pré-lançamento de campanha</li>
+          <li>Acesso GA4/Search Console</li>
+          <li>Validar trava de idempotência em prod</li>
+          <li>Confirmar bots de monitoramento</li>
+        </ul>
+      </div>
+      <div class="card anim">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">MÉDIO PRAZO</div>
+        <ul class="checks">
+          <li>Combos inteligentes + desconto progressivo</li>
+          <li>Teste A/B das recomendações</li>
+          <li>Segmentação e campanhas de recompra</li>
+          <li>Dashboard comercial em tempo real</li>
+        </ul>
+      </div>
+      <div class="card anim" style="grid-column:1/-1">
+        <div class="small" style="color:var(--gold-bright);font-weight:700;letter-spacing:.1em">LONGO PRAZO</div>
+        <ul class="checks" style="column-count:2">
+          <li>Recomendações personalizadas por histórico</li>
+          <li>Recuperação multicanal</li>
+          <li>SEO e desempenho das páginas de produto</li>
+          <li>Monitoramento automatizado de erros e alertas</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Resumo final">
+    <div class="kicker anim">17 · Resumo final</div>
+    <h2 class="anim">Conclusão executiva</h2>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card anim">
+        <p class="body" style="font-size:13px"><b>Antes:</b> vitrine focada em acessar e pagar, jornada de 20–23 cliques, sem recuperação nem histórico.</p>
+        <p class="body" style="font-size:13px;margin-top:8px"><b>Depois:</b> experiência mobile-first, recomendações, captura de leads, recuperação de carrinho, histórico e monitoramento.</p>
+      </div>
+      <div class="card anim">
+        <p class="body" style="font-size:13px"><b>Resultado nov/26:</b> R$ 185,1 mil (969 pedidos), ticket R$ 191,06 (+29,8%), 810 clientes, 239 carrinhos recuperados.</p>
+        <p class="body" style="font-size:13px;margin-top:8px"><b>vs. 2025:</b> menos pedidos (−35,6%) e faturamento (−15%), porém maior valor por cliente.</p>
+      </div>
+    </div>
+    <div class="callout anim" style="margin-top:14px"><b>Conclusão:</b> o trabalho não foi apenas visual — virou uma estrutura integrada de venda, recuperação e inteligência. A evidência mais concreta é o <b>ticket médio de R$ 191,06</b>. O próximo ciclo transforma essa base de maior valor em volume, com campanha no prazo, mensuração real e automações de recomendação e recompra.</div>
+  </section>
+</div>
+
+<div class="nav">
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="prev">‹</button>
+  <button class="btn" id="next">›</button>
+</div>
+
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dots = document.getElementById('dots');
+  var counter = document.getElementById('counter');
+  var idx = 0;
+  slides.forEach(function(_, i){
+    var d = document.createElement('div');
+    d.className = 'dot' + (i===0 ? ' on' : '');
+    d.onclick = function(){ go(i); };
+    dots.appendChild(d);
+  });
+
+  function fmt(n, dec){ return n.toLocaleString('pt-BR',{minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+
+  function animateSlide(el){
+    gsap.fromTo(el.querySelectorAll('.anim'),
+      {autoAlpha:0, y:34},
+      {autoAlpha:1, y:0, duration:.6, stagger:.08, ease:'power3.out', overwrite:'auto'});
+    el.querySelectorAll('[data-count]').forEach(function(node){
+      var v = parseFloat(node.getAttribute('data-count'));
+      var dec = parseInt(node.getAttribute('data-dec')||'0',10);
+      var pre = node.getAttribute('data-prefix')||'';
+      var suf = node.getAttribute('data-suffix')||'';
+      var o = {t:0};
+      gsap.to(o, {t:v, duration:1.2, ease:'power2.out',
+        onUpdate:function(){ node.textContent = pre + fmt(o.t, dec) + suf; }});
+    });
+    el.querySelectorAll('.bar').forEach(function(b){
+      gsap.fromTo(b, {width:0}, {width:(b.getAttribute('data-w')||'0')+'%', duration:1.1, ease:'power2.out', overwrite:'auto'});
+    });
+  }
+
+  function go(i){
+    i = Math.max(0, Math.min(slides.length-1, i));
+    slides.forEach(function(s, k){ s.classList.toggle('active', k===i); });
+    var ds = dots.children;
+    for(var k=0;k<ds.length;k++) ds[k].classList.toggle('on', k===i);
+    idx = i;
+    counter.textContent = ('0'+ (i+1)).slice(-2) + ' / ' + slides.length;
+    animateSlide(slides[i]);
+  }
+
+  document.getElementById('next').onclick = function(){ go(idx+1); };
+  document.getElementById('prev').onclick = function(){ go(idx-1); };
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight' || e.key===' ') go(idx+1);
+    if(e.key==='ArrowLeft') go(idx-1);
+  });
+  var touchX=0;
+  document.addEventListener('touchstart', function(e){ touchX=e.touches[0].clientX; });
+  document.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx)>50){ dx<0 ? go(idx+1) : go(idx-1); }
+  });
+
+  animateSlide(slides[0]);
+</script>
+</body>
+</html>
